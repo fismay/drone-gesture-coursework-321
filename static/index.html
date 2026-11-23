@@ -1,0 +1,62 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Aeromancer</title>
+<style>body{margin:0;background:#101722;color:#edf2f8;font:15px system-ui}header{padding:16px 24px;display:flex;justify-content:space-between}h1{font-size:21px;margin:0}main{display:grid;grid-template-columns:1fr 300px;height:90vh}.world{position:relative;min-width:0}#align-view{position:absolute;right:16px;top:16px;z-index:2;background:#101722e8}iframe{width:100%;height:100%;border:0}aside{padding:16px}img,progress{width:100%}img{border-radius:12px}p{line-height:1.6;color:#bdc9d8}button{padding:12px;background:#263b55;color:white;border:1px solid #647c99;border-radius:8px;margin:4px}#state{color:#7ed9c1}#message{overflow-wrap:anywhere}</style>
+<header><h1>Aeromancer — четыре команды</h1><span id="state">Загрузка…</span></header>
+<main><div class="world"><button id="align-view" title="Вид вдоль X карты: +Y вправо, Z вверх">⊕ Выровнять вид</button><iframe id="sim" src="/sim/flight" allow="cross-origin-isolated"></iframe></div><aside><img src="/video.mjpg" alt="Камера"><h2 id="gesture">Покажите руку</h2><progress id="progress" max="1"></progress><p>Ладонь — взлёт.<br>Кулак — стоп.<br>Палец влево/вправо — полёт, пока держите жест.<br>Убрали руку или сменили жест — стоп.<br>Начало движения после 0,7 с.</p><button data-cmd="takeoff">Взлёт</button><button data-cmd="stop">Стоп</button><button data-cmd="left">← Влево</button><button data-cmd="right">Вправо →</button><p id="position"></p><p id="message"></p><p>Оставьте одну вкладку. Симулятор «Сверх» сохранён без изменений.</p></aside></main>
+<script>
+const simulator=document.getElementById('sim');
+simulator.addEventListener('load', () => {
+ const script = simulator.contentDocument.createElement('script');
+ script.type = 'module';
+ script.src = '/static/view.js';
+ simulator.contentDocument.head.appendChild(script);
+});
+document.getElementById('align-view').onclick = () => {
+ toSim({type:'aeromancer.align-view'});
+};
+let socket, ready=false, hostReady=false, booting=false;
+function send(message){if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(message));}
+function toSim(message){simulator.contentWindow.postMessage(message,location.origin);}
+async function boot(){
+ if(booting||!hostReady||socket?.readyState!==WebSocket.OPEN)return;
+ booting=true;
+ try{const map=await(await fetch('/static/map.json')).json();toSim({type:'flight.boot.v1',payload:{version:1,mapSave:map,sensorSeed:1}});}
+ catch(error){booting=false;document.getElementById('message').textContent=error.message;}
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==simulator.contentWindow||event.data?.source!=='simulator')return;
+ const message=event.data;
+ if(['flight.host_ready.v1','sim_ready'].includes(message.type)){hostReady=true;boot();}
+ else if(message.type==='flight.ready.v1'){ready=true;send({type:'booted'});toSim({source:'robofirst_host',protocol:1,type:'flight.graphics.settings.v1',mode:'low'});}
+ else if(message.type==='flight.command_result.v1')send({type:'ack',data:message.payload??message});
+ else if(message.type==='sim_message'){
+  try{const data=typeof message.payload==='string'?JSON.parse(message.payload):message.payload;
+   if(data.type==='data'&&data.payload.dataName.endsWith('/telemetry'))send({type:'telemetry',data:data.payload.data});
+  }catch(error){console.warn(error);}
+ }else if(message.type==='flight.error.v1')document.getElementById('message').textContent=JSON.stringify(message.payload??message);
+});
+function connect(){
+ socket=new WebSocket(`ws://${location.host}/ws`);
+ socket.onopen=()=>{if(ready)send({type:'booted'});else boot();};
+ socket.onmessage=event=>{const message=JSON.parse(event.data);if(message.type==='flight_cmd')toSim({type:'flight.command.v1',payload:message.command});};
+ socket.onclose=()=>setTimeout(connect,2000);
+}
+connect();
+for(const button of document.querySelectorAll('button[data-cmd]'))button.onpointerdown=()=>fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:button.dataset.cmd})});
+for(const button of document.querySelectorAll('button[data-cmd="left"],button[data-cmd="right"]')){
+ let timer;
+ const stop=()=>{clearInterval(timer);fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:'stop'})});};
+ button.onpointerdown=event=>{button.setPointerCapture(event.pointerId);timer=setInterval(()=>fetch('/api/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:button.dataset.cmd})}),200);};
+ button.onpointerup=stop;
+ button.onpointercancel=stop;
+}
+async function update(){
+ try{const state=await(await fetch('/api/status')).json();
+ document.getElementById('state').textContent=state.ready?'Мир готов':'Загрузка мира…';
+ const labels={TAKEOFF:'Ладонь: взлёт',STOP:'Кулак: стоп',LEFT:'Влево',RIGHT:'Вправо'};
+ document.getElementById('gesture').textContent=labels[state.gesture.label]||'Покажите руку';
+ document.getElementById('progress').value=state.gesture.progress;
+ document.getElementById('position').textContent=state.position?'X, Y, Z: '+state.position.map(x=>x.toFixed(2)).join(', '):'Нет телеметрии';
+ document.getElementById('message').textContent=state.cam+'. '+state.message;
+ }catch(error){document.getElementById('state').textContent='Сервер недоступен';}setTimeout(update,500);
+}update();
+</script></html>

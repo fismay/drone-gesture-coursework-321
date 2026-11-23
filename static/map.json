@@ -1,0 +1,171 @@
+{
+  "version": 6,
+  "groundSize": 200,
+  "environment": "outdoor_field",
+  "objects": [
+    {
+      "id": "copilot-pad",
+      "catalogId": "primitive-cylinder",
+      "modelUrl": "__primitive__/cylinder",
+      "name": "Посадочная площадка",
+      "position": {
+        "x": 0,
+        "y": 0.011,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 5,
+        "y": 0.022,
+        "z": 5
+      },
+      "collisionMode": "none",
+      "appearance": {
+        "colors": {
+          "body": "#cfd4d9"
+        }
+      }
+    },
+    {
+      "id": "copilot-tree-1",
+      "catalogId": "tree-1",
+      "modelUrl": "/models/tree-1.glb",
+      "name": "Tree 1",
+      "position": {
+        "x": -9,
+        "y": 0,
+        "z": -12
+      },
+      "rotation": {
+        "x": 0,
+        "y": 1.2,
+        "z": 0
+      },
+      "scale": {
+        "x": 1.1,
+        "y": 1.1,
+        "z": 1.1
+      }
+    },
+    {
+      "id": "copilot-tree-2",
+      "catalogId": "tree-2",
+      "modelUrl": "/models/tree-2.glb",
+      "name": "Tree 2",
+      "position": {
+        "x": 14,
+        "y": 0,
+        "z": -7
+      },
+      "rotation": {
+        "x": 0,
+        "y": 3.9,
+        "z": 0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    },
+    {
+      "id": "copilot-tree-3",
+      "catalogId": "tree-3",
+      "modelUrl": "/models/tree-3.glb",
+      "name": "Tree 3",
+      "position": {
+        "x": 8,
+        "y": 0,
+        "z": 15
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.4,
+        "z": 0
+      },
+      "scale": {
+        "x": 1.2,
+        "y": 1.2,
+        "z": 1.2
+      }
+    },
+    {
+      "id": "copilot-tree-4",
+      "catalogId": "tree-a1",
+      "modelUrl": "/models/tree-a1.glb",
+      "name": "Tree",
+      "position": {
+        "x": -15,
+        "y": 0,
+        "z": 10
+      },
+      "rotation": {
+        "x": 0,
+        "y": 2.2,
+        "z": 0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    },
+    {
+      "id": "copilot-rock-1",
+      "catalogId": "rock-boulder1",
+      "modelUrl": "/models/rock-boulder1.glb",
+      "name": "Boulder",
+      "position": {
+        "x": -20,
+        "y": 0,
+        "z": -18
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0.7,
+        "z": 0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    }
+  ],
+  "markers": [],
+  "triggers": [],
+  "routes": [],
+  "spawns": [
+    {
+      "objectId": "spawn:copilot",
+      "name": "Обрик · площадка копилота",
+      "position": {
+        "x": 0,
+        "y": 0.12,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "airframeId": "obrik-quad-v1"
+    }
+  ],
+  "cameraStart": {
+    "offset": {
+      "x": 0,
+      "y": 3,
+      "z": 9
+    },
+    "lookAt": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    }
+  }
+}
